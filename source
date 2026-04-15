@@ -1,4 +1,4 @@
-if IY_LOADED and not _G.IY_DEBUG then
+if getgenv().IY_LOADED and not getgenv().IY_DEBUG then
 	-- error("Infinite Yield is already running!", 0)
 	return
 end
@@ -11,40 +11,95 @@ function missing(t, f, fallback)
 	return fallback
 end
 
-cloneref = missing("function", cloneref, function(...) return ... end)
-sethidden =  missing("function", sethiddenproperty or set_hidden_property or set_hidden_prop)
-gethidden =  missing("function", gethiddenproperty or get_hidden_property or get_hidden_prop)
-queueteleport =  missing("function", queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport))
-httprequest =  missing("function", request or http_request or (syn and syn.request) or (http and http.request) or (fluxus and fluxus.request))
-everyClipboard = missing("function", setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set))
-firetouchinterest = missing("function", firetouchinterest)
-waxwritefile, waxreadfile = writefile, readfile
-writefile = missing("function", waxwritefile) and function(file, data, safe)
-	if safe == true then return pcall(waxwritefile, file, data) end
-	waxwritefile(file, data)
+clonefunction = missing("function", clonefunction, function(...) return ... end)
+cloneref = missing("function", clonefunction(cloneref), function(...) return ... end)
+loadstring = missing("function", clonefunction(loadstring))
+game, oldgame = cloneref(game), cloneref(workspace.Parent)
+isscriptable = missing("function", clonefunction(isscriptable or is_scriptable))
+setscriptable = missing("function", clonefunction(setscriptable or set_scriptable))
+
+sethidden = missing("function", clonefunction(sethiddenproperty or set_hidden_property or set_hidden_prop), function(instance, property, value) 
+	if not isscriptable(instance, property) then
+		setscriptable(instance, property, true)
+		instance[property] = value
+		setscriptable(instance, property, false)
+	else
+		instance[property] = value
+	end
+end)
+
+queueteleport = missing("function", clonefunction(queue_on_teleport or (syn and syn.queue_on_teleport) or (fluxus and fluxus.queue_on_teleport)))
+everyClipboard = missing("function", clonefunction(setclipboard or toclipboard or set_clipboard or (Clipboard and Clipboard.set)))
+firetouchinterest = missing("function", clonefunction(firetouchinterest))
+waxwritefile, waxreadfile = clonefunction(writefile), clonefunction(readfile)
+if waxwritefile then
+	writefile = function(file, data, safe)
+		if safe == true then return pcall(waxwritefile, file, data) end
+		waxwritefile(file, data)
+	end
 end
-readfile = missing("function", waxreadfile) and function(file, safe)
-	if safe == true then return pcall(waxreadfile, file) end
-	return waxreadfile(file)
+if waxreadfile then
+	readfile = function(file, safe)
+		if safe == true then return pcall(waxreadfile, file) end
+		return waxreadfile(file)
+	end
 end
-isfile = missing("function", isfile, readfile and function(file)
+isfile = missing("function", clonefunction(isfile), readfile and function(file)
 	local success, result = pcall(function()
 		return readfile(file)
 	end)
 	return success and result ~= nil and result ~= ""
 end)
-makefolder = missing("function", makefolder)
-isfolder = missing("function", isfolder)
-waxgetcustomasset = missing("function", getcustomasset or getsynasset)
-hookfunction = missing("function", hookfunction)
-hookmetamethod = missing("function", hookmetamethod)
-getnamecallmethod = missing("function", getnamecallmethod or get_namecall_method)
-checkcaller = missing("function", checkcaller, function() return false end)
-newcclosure = missing("function", newcclosure)
-getgc = missing("function", getgc or get_gc_objects)
-setthreadidentity = missing("function", setthreadidentity or (syn and syn.set_thread_identity) or syn_context_set or setthreadcontext)
-replicatesignal = missing("function", replicatesignal)
-getconnections = missing("function", getconnections or get_signal_cons)
+makefolder = missing("function", clonefunction(makefolder))
+isfolder = missing("function", clonefunction(isfolder))
+waxgetcustomasset = missing("function", clonefunction(getcustomasset or getsynasset))
+hookfunction = missing("function", clonefunction(hookfunction))
+hookmetamethod = missing("function", clonefunction(hookmetamethod))
+getnamecallmethod = missing("function", clonefunction(getnamecallmethod or get_namecall_method)) 
+checkcaller = missing("function", clonefunction(checkcaller), function() return false end)
+
+getrawmetamethod = missing("function", clonefunction(getrawmetamethod))
+setrawmetamethod = missing("function", clonefunction(setrawmetamethod))
+newcclosure = missing("function", clonefunction(newcclosure), function(...) return ... end)
+newlclosure = missing("function", clonefunction(newlclosure), function(...) return ... end)
+wrapclosure = missing("function", clonefunction(wrapclosure or newcclosure or newlclosure), function(...) return ... end)
+getgc = missing("function", clonefunction(getgc or get_gc_objects))
+filtergc = missing("function", clonefunction(filtergc or filter_gc))
+getreg = missing("function", clonefunction(getreg))
+getfenv = missing("function", clonefunction(getfenv))
+setfenv = missing("function", clonefunction(setfenv))
+getrenv = missing("function", clonefunction(getrenv))
+gettenv = missing("function", clonefunction(gettenv))
+getgenv = missing("function", clonefunction(getgenv or _G or shared))
+getfflag = missing("function", clonefunction(getfflag or get_fflag))
+setfflag = missing("function", clonefunction(setfflag or set_fflag))
+getactors = missing("function", clonefunction(getactors or get_actors))
+get_comm_channel = missing("function", clonefunction(get_comm_channel or getcommchannel))
+create_comm_channel = missing("function", clonefunction(create_comm_channel or createcommchannel))
+run_on_actor = missing("function", clonefunction(run_on_actor or runonactor))
+getactorstates = missing("function", clonefunction(getactorstates or get_actor_states))
+getgamestates = missing("function", clonefunction(getgamestates or get_game_states))
+getluastate = missing("function", clonefunction(getluastate or get_lua_state))
+isparallel = missing("function", clonefunction(isparallel or is_parallel))
+on_actor_added = missing("function", clonefunction(on_actor_added or onactoradded))
+on_actor_state_created = missing("function", clonefunction(on_actor_state_created or onactorstatecreated))
+raknet = missing("function", clonefunction(raknet or rnet or RakNet))
+setstackhidden = missing("function", clonefunction(setstackhidden or set_stack_hidden))
+getsenv = missing("function", clonefunction(getsenv or get_senv))
+getscripts = missing("function", clonefunction(getscripts or get_scripts))
+getmodules = missing("function", clonefunction(getmodules or get_modules))
+getcallingscript = missing("function", clonefunction(getcallingscript or get_calling_script))
+getloadedmodules = missing("function", clonefunction(getloadedmodules or get_loaded_modules))
+getrunningscripts = missing("function", clonefunction(getrunningscripts or get_running_scripts))
+getscriptbytecode = missing("function", clonefunction(getscriptbytecode or get_script_bytecode))
+getscriptclosure = missing("function", clonefunction(getscriptclosure or get_script_closure))
+getscriptfromthread = missing("function", clonefunction(getscriptfromthread or get_script_from_thread))
+getscripthash = missing("function", clonefunction(getscripthash or get_script_hash))
+
+--missing("function", clonefunction())
+setthreadidentity = missing("function", clonefunction(setthreadidentity or (syn and syn.set_thread_identity) or syn_context_set or setthreadcontext))
+replicatesignal = missing("function", clonefunction(replicatesignal))
+getconnections = missing("function", clonefunction(getconnections or get_signal_cons))
 
 Services = setmetatable({}, {
 	__index = function(self, name)
@@ -60,6 +115,7 @@ Services = setmetatable({}, {
 	end
 })
 
+Workspace, workspace = Services.Workspace, Services.Workspace
 Players = Services.Players
 UserInputService = Services.UserInputService
 TweenService = Services.TweenService
@@ -89,6 +145,34 @@ TextChatService = Services.TextChatService
 CaptureService = Services.CaptureService
 VoiceChatService = Services.VoiceChatService
 SocialService = Services.SocialService
+UGCValidationService = Services.UGCValidationService
+
+httprequest = missing("function", clonefunction(request or http_request or (syn and syn.request) or (http and http.request) or (fluxus and fluxus.request)), function(...) return HttpService:RequestInternal({...}) end)
+
+gethidden = missing("function", clonefunction(gethiddenproperty or get_hidden_property or get_hidden_prop), function(instance, property)
+	if isscriptable then
+		local wasScriptable = isscriptable(instance, property)
+		if not wasScriptable and setscriptable then
+			setscriptable(instance, property, true)
+		end
+		local success, result = pcall(function()
+			return instance[property]
+		end)
+		if not wasScriptable and setscriptable then
+			setscriptable(instance, property, false)
+		end
+		if success then
+			return result
+		end
+	end
+	local success, result = pcall(function()
+		return UGCValidationService:GetPropertyValue(instance, property)
+	end)
+	if success then
+		return result
+	end
+	return instance[property]
+end)
 
 PlayerGui = cloneref(Players.LocalPlayer:FindFirstChildWhichIsA("PlayerGui"))
 COREGUI = Services.CoreGui or PlayerGui
@@ -2098,7 +2182,8 @@ function breakVelocity()
     local V3 = Vector3.new(0, 0, 0)
     for _, v in ipairs(Players.LocalPlayer.Character:GetDescendants()) do
         if v:IsA("BasePart") then
-            v.Velocity, v.RotVelocity = V3, V3
+            v.AssemblyAngularVelocity, v.AssemblyLinearVelocity = V3, V3
+			--v.Velocity, v.RotVelocity = V3, V3
         end
     end
 end
@@ -4876,7 +4961,7 @@ CMDs[#CMDs + 1] = {NAME = 'clearremovespecifictool', DESC = 'Stop removing all s
 CMDs[#CMDs + 1] = {NAME = 'reach [num]', DESC = 'Increases the hitbox of your held tool'}
 CMDs[#CMDs + 1] = {NAME = 'boxreach [num]', DESC = 'Increases the hitbox of your held tool in a box shape'}
 CMDs[#CMDs + 1] = {NAME = 'unreach / noreach', DESC = 'Turns off reach'}
-CMDs[#CMDs + 1] = {NAME = 'grippos [X Y Z]', DESC = 'Changes your current tools grip position'}
+CMDs[#CMDs + 1] = {NAME = 'grippos [X Y Z] [RX RY RZ]', DESC = 'Changes your current tools grip position'}
 CMDs[#CMDs + 1] = {NAME = 'usetools [amount] [delay]', DESC = 'Activates all tools in your backpack at the same time'}
 CMDs[#CMDs + 1] = {NAME = '', DESC = ''}
 CMDs[#CMDs + 1] = {NAME = 'addalias [cmd] [alias]', DESC = 'Adds an alias to a command'}
@@ -5141,7 +5226,7 @@ function execCmd(cmdStr,speaker,store)
 				if infTimes then
 					while lastBreakTime < cmdStartTime do
 						local success,err = pcall(cmd.FUNC,args, speaker)
-						if not success and _G.IY_DEBUG then
+						if not success and getgenv().IY_DEBUG then
 							warn("Command Error:", cmdName, err)
 						end
 						wait(cmdDelay)
@@ -5152,7 +5237,7 @@ function execCmd(cmdStr,speaker,store)
 						local success,err = pcall(function()
 							cmd.FUNC(args, speaker)
 						end)
-						if not success and _G.IY_DEBUG then
+						if not success and getgenv().IY_DEBUG then
 							warn("Command Error:", cmdName, err)
 						end
 						if cmdDelay ~= 0 then wait(cmdDelay) end
@@ -7852,20 +7937,20 @@ addcmd('clientantikick',{'antikick'},function(args, speaker)
 	local oldhmmnc
 	local oldKickFunction
 	if hookfunction then
-		oldKickFunction = hookfunction(LocalPlayer.Kick, function() end)
+		oldKickFunction = hookfunction(LocalPlayer.Kick, newcclosure(function() end))
 	end
-	oldhmmi = hookmetamethod(game, "__index", function(self, method)
+	oldhmmi = hookmetamethod(game, "__index", newcclosure(function(self, method)
 		if self == LocalPlayer and method:lower() == "kick" then
 			return error("Expected ':' not '.' calling member function Kick", 2)
 		end
 		return oldhmmi(self, method)
-	end)
-	oldhmmnc = hookmetamethod(game, "__namecall", function(self, ...)
+	end))
+	oldhmmnc = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
 		if self == LocalPlayer and getnamecallmethod():lower() == "kick" then
 			return
 		end
 		return oldhmmnc(self, ...)
-	end)
+	end))
 
 	notify('Client Antikick','Client anti kick is now active (only effective on localscript kick)')
 end)
@@ -7878,7 +7963,7 @@ addcmd('clientantiteleport',{'antiteleport'},function(args, speaker)
 	local TeleportService = TeleportService
 	local oldhmmi
 	local oldhmmnc
-	oldhmmi = hookmetamethod(game, "__index", function(self, method)
+	oldhmmi = hookmetamethod(game, "__index", newcclosure(function(self, method)
 		if self == TeleportService then
 			if method:lower() == "teleport" then
 				return error("Expected ':' not '.' calling member function Kick", 2)
@@ -7887,13 +7972,13 @@ addcmd('clientantiteleport',{'antiteleport'},function(args, speaker)
 			end
 		end
 		return oldhmmi(self, method)
-	end)
-	oldhmmnc = hookmetamethod(game, "__namecall", function(self, ...)
+	end))
+	oldhmmnc = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
 		if self == TeleportService and getnamecallmethod():lower() == "teleport" or getnamecallmethod() == "TeleportToPlaceInstance" then
 			return
 		end
 		return oldhmmnc(self, ...)
-	end)
+	end))
 
 	notify('Client AntiTP','Client anti teleport is now active (only effective on localscript teleport)')
 end)
@@ -9415,6 +9500,7 @@ addcmd("refresh", {"re"}, function(args, speaker)
 	refresh(speaker)
 end)
 
+--[[ Patched and not work !
 addcmd("god", {}, function(args, speaker)
 	local Cam = workspace.CurrentCamera
 	local Char, Pos = speaker.Character, Cam.CFrame
@@ -9438,6 +9524,22 @@ addcmd("god", {}, function(args, speaker)
 		Script.Disabled = false
 	end
 	nHuman.Health = nHuman.MaxHealth
+end)
+--]]
+-- by farhat
+addcmd("god", {}, function(args, speaker)
+	local Char = speaker.Character or speaker.CharacterAdded:Wait()
+	local Human = Char and Char:FindFirstChildWhichIsA("Humanoid")
+	nHuman:SetStateEnabled(15, false)
+	nHuman:SetStateEnabled(1, false)
+	nHuman:SetStateEnabled(0, false)
+	nHuman.BreakJointsOnDeath = false
+
+	if replicatesignal then
+		replicatesignal(speaker.Kill)
+	else
+		notify('Incompatible Exploit','Your exploit does not support this command (missing replicatesignal)')
+	end	
 end)
 
 invisRunning = false
@@ -10257,18 +10359,18 @@ addcmd('spoofspeed',{'spoofws','spoofwalkspeed'},function(args, speaker)
 		if hookmetamethod then
 			local char = speaker.Character
 			local setspeed;
-			local index; index = hookmetamethod(game, "__index", function(self, key)
+			local index; index = hookmetamethod(game, "__index", newcclosure(function(self, key)
 				if not checkcaller() and typeof(self) == "Instance" and self:IsA("Humanoid") and (key == "WalkSpeed" or key == "walkSpeed") and self:IsDescendantOf(char) then
 					return setspeed or args[1]
 				end
 				return index(self, key)
-			end)
-			local newindex; newindex = hookmetamethod(game, "__newindex", function(self, key, value)
+			end))
+			local newindex; newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
 				if not checkcaller() and typeof(self) == "Instance" and self:IsA("Humanoid") and (key == "WalkSpeed" or key == "walkSpeed") and self:IsDescendantOf(char) then
 					setspeed = tonumber(value)
 				end
 				return newindex(self, key, value)
-			end)
+			end))
 		else
 			notify('Incompatible Exploit','Your exploit does not support this command (missing hookmetamethod)')
 		end
@@ -10308,18 +10410,18 @@ addcmd('spoofjumppower',{'spoofjp'},function(args, speaker)
 		if hookmetamethod then
 			local char = speaker.Character
 			local setpower;
-			local index; index = hookmetamethod(game, "__index", function(self, key)
+			local index; index = hookmetamethod(game, "__index", newcclosure(function(self, key)
 				if not checkcaller() and typeof(self) == "Instance" and self:IsA("Humanoid") and (key == "JumpPower" or key == "jumpPower") and self:IsDescendantOf(char) then
 					return setpower or args[1]
 				end
 				return index(self, key)
-			end)
-			local newindex; newindex = hookmetamethod(game, "__newindex", function(self, key, value)
+			end))
+			local newindex; newindex = hookmetamethod(game, "__newindex", newcclosure(function(self, key, value)
 				if not checkcaller() and typeof(self) == "Instance" and self:IsA("Humanoid") and (key == "JumpPower" or key == "jumpPower") and self:IsDescendantOf(char) then
 					setpower = tonumber(value)
 				end
 				return newindex(self, key, value)
-			end)
+			end))
 		else
 			notify('Incompatible Exploit','Your exploit does not support this command (missing hookmetamethod)')
 		end
@@ -10837,15 +10939,27 @@ end)
 
 addcmd('friend',{},function(args, speaker)
 	local players = getPlayer(args[1], speaker)
-	for i,v in pairs(players)do
-		speaker:RequestFriendship(Players[v])
+	if replicatesignal then
+		for i,v in pairs(players)do
+			replicatesignal(speaker.RemoteFriendRequestSignal, Players[v].UserId, Enum.FriendRequestEvent.Issue)
+		end
+	else
+		for i,v in pairs(players)do
+			speaker:RequestFriendship(Players[v])
+		end
 	end
 end)
 
 addcmd('unfriend',{},function(args, speaker)
 	local players = getPlayer(args[1], speaker)
-	for i,v in pairs(players)do
-		speaker:RevokeFriendship(Players[v])
+	if replicatesignal then
+		for i,v in pairs(players)do
+			replicatesignal(speaker.RemoteFriendRequestSignal, Players[v].UserId, Enum.FriendRequestEvent.Revoke)
+		end
+	else
+		for i,v in pairs(players)do
+			speaker:RevokeFriendship(Players[v])
+		end
 	end
 end)
 
@@ -11036,8 +11150,13 @@ end)
 addcmd('grabtools', {}, function(args, speaker)
 	local humanoid = speaker.Character:FindFirstChildWhichIsA("Humanoid")
 	for _, child in ipairs(workspace:GetChildren()) do
-		if speaker.Character and child:IsA("BackpackItem") and child:FindFirstChild("Handle") then
-			humanoid:EquipTool(child)
+		if speaker.Character and child:IsA("BackpackItem") then --and child:FindFirstChild("Handle") then
+			if replicatesignal then
+				replicatesignal(humanoid.ServerEquipTool, child)
+				task.wait()
+			else
+				humanoid:EquipTool(child)
+			end
 		end
 	end
 
@@ -11046,8 +11165,13 @@ addcmd('grabtools', {}, function(args, speaker)
 	end
 
 	grabtoolsFunc = workspace.ChildAdded:Connect(function(child)
-		if speaker.Character and child:IsA("BackpackItem") and child:FindFirstChild("Handle") then
-			humanoid:EquipTool(child)
+		if speaker.Character and child:IsA("BackpackItem") then --and child:FindFirstChild("Handle") then
+			if replicatesignal then
+				replicatesignal(humanoid.ServerEquipTool, child)
+				task.wait()
+			else
+				humanoid:EquipTool(child)
+			end
 		end
 	end)
 
@@ -11634,10 +11758,12 @@ addcmd('unreach',{'noreach','unboxreach'},function(args, speaker)
 end)
 
 addcmd('grippos',{},function(args, speaker)
+	local px, py, pz = tonumber(args[1]) or currentGripPos or 0, tonumber(args[2]) or currentGripPos or 0, tonumber(args[3]) or currentGripPos or 0
+	local rx, ry, rz = tonumber(args[4]) or currentGripPos or 0, tonumber(args[5]) or currentGripPos or 0, tonumber(args[6]) or currentGripPos or 0
 	for i,v in pairs(speaker.Character:GetDescendants()) do
 		if v:IsA("Tool") then
 			v.Parent = speaker:FindFirstChildOfClass("Backpack")
-			v.GripPos = Vector3.new(args[1],args[2],args[3])
+			v.GripPos = CFrame.new(Vector3.new(px, py, pz) * CFrame.Angles(math.rad(rx), math.rad(ry), math.rad(rz))
 			v.Parent = speaker.Character
 		end
 	end
@@ -13030,9 +13156,11 @@ addcmd('removecmd',{'deletecmd'},function(args, speaker)
 	removecmd(args[1])
 end)
 
+--[[ _G are detected bruh... ]]
+
 addcmd("debug", {}, function(args, speaker)
     local opt = parseBoolean(args[1], true)
-    _G.IY_DEBUG = opt
+    getgenv().IY_DEBUG = opt 
     notify("debug", tostring(opt), 1)
 end)
 
